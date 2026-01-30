@@ -1,0 +1,159 @@
+---
+title: "Homework 1"
+author: "Your name here"
+output: 
+  html_document:
+    self_contained: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=T,eval=T,message=F,warning=F,fig.align='center')
+library(tidyverse)
+```
+
+
+## 1. Probability Warmup <small>(9 points; 3 points each)</small>
+
+Here are a few probability exercises to get you warmed up.
+
+a. Suppose you have an uneven 6-sided die where the even numbers are equally likely to occur and the odd numbers are also equally likely. The expected value of the die is $3.75$. What is the probability of getting a 6?
+   (Hint: Let $p$ represent the probability of getting an even number, and represent the probability of the other numbers algebraically. Then derive an expression for the expected value, let it equal $3.75$, and solve. You can go back and check your work by plugging the result back into your original expressions and verify it works with R.)
+> (1+3+5)/3 * (1-p) + (2+4+6)/3 * p = 3.75 
+> p = 0.75 
+> P(6) = p/3 = 0.25
+
+b. Give **two examples** of pairs of events that are mutually exclusive and explain why for each.
+> ex 1: I wear blue pants on friday; I wear green pants on friday. I can only wear 1 pair of pants on a specific day, and therefore, it is impossible to wear both at the same time and thus these events are mutually exclusive 
+> ex 2: I bike to class today; I take the bus to class today. I cannot both take the bus to class ad ride the bus to class at te same time because there is no way for me to fit my bike on the bus, and therefore I will only choose to take one or the other. 
+
+c. Give **two examples** of pairs of events that are independent and explain why for each.
+> ex 1: I wear a red shirt to class today; I decide to go to the gym today. The color of the shirt that I wear to class does not affect the chances that I go to the gym, and the probability that I go to the gym does not affect the color of the shirt I wear to class. 
+> ex 2: I flip a coin and get heads; I roll a dice and get 4. Getting heads on the coin does not affect the chances of getting a 4 on the dice roll. 
+
+## 2. Bayes Rule with backyard animals <small>(9 points; 3 points each)</small>
+
+In my backyard I sometimes see a black squirrel and sometimes a hawk. I see the squirrel roughly 4/5 of days during the year (equal probability year round). I see a hawk 65% of days when the squirrel is present, and 15% of days when the squirrel is not present.
+
+a. Calculate the overall probability that I see only one of the two animals on a given day.
+```{r}
+0.15 * 1/5 + (4/5 - 4/5*0.65)
+```
+> 0.31
+
+b. What is the expected number of days in a year that I would not see either animal?
+
+```{r}
+(1 - (4/5 + 0.15*1/5)) * 365
+```
+> 62 days
+
+c. I post a really nice photo of the hawk to my social media (i.e. the hawk visits my yard). What is the probability that the squirrel also visits this day?
+> P(S|H) = (P(H|S) * P(S))/P(H)
+
+```{r}
+(0.65 * 4/5)/(0.65*4/5 + 0.15 * 1/5)
+```
+> 0.95
+
+## 3. Independence of Events <small>(12 points; 3 points each)</small>
+
+A fair four-sided die (numbered 1,2,3 and 4) is rolled three times. Consider the following four events:
+
+A: "The sum is 6 or less" 
+> P(A) = 20/64
+
+B: "The second roll is more than the first"
+> 24/64
+
+C: "The sum is odd"
+> 0.5
+
+D: "Exactly two of the rolls are the same"
+> (4 * 3 * 3)/64 = 36/64
+
+a. Are A and B independent?
+```{r}
+# P(A and B)
+( 3 + 2 + 1 + 1 )/64 
+
+#P(A) * P(B)
+20/64 * 24/64
+```
+> not independent 
+
+b. Are C and D independent?
+```{r}
+# P(C and D)
+(6 + 12) / 64
+
+# P(C) * P(D) 
+(32/64) * (36/64)
+
+
+```
+> independent 
+
+c. Are B and C independent?
+```{r}
+# P(B and C) = P(B) * P(B | C)
+(24/64) * 1/2
+
+# P(B) * P(C) 
+(24/64) * (32/64)
+```
+> independent 
+
+d. Are B and D independent?
+```{r}
+# P(B and D)
+(6+6)/64
+
+# P(B) * P(D) 
+(24/64) * (36/64)
+```
+> not independent 
+
+## 4. Discrete Random Variable <small>(6 points; 2 points each)</small>
+
+a. Consider the CDF given below for random variable $Y$ 
+```{r}
+plot(x=0:6, y=c(0,.2,.3, .5, .8,.9,1), type="s", ylab="F(y)", xlab="y", main="cdf of Y")
+abline(h=seq(.1,.9,.1), lty=2, col="gray")
+```
+Express the pmf of $Y$ in the following R code (in other words, fill in the missing probabilities)
+
+```{r}
+y<- 1:6
+py <- c(0.2,0.1,0.2,0.3,0.1,0.1) ## edit this line
+barplot(height=py, names=y, main="pmf of Y")
+```
+
+b. Calculate $E[Y]$ for the variable $Y$ in part a.
+
+```{r}
+(0.2*1+0.1*2+0.2*3+0.3*4+0.1*5+0.1*6)
+```
+> 3.3
+
+## 5. Continuous Random Variable <small>(6 points; 3 points each)</small>
+
+Below you will find the plot of a probability density function for a random variable $X$.
+
+```{r, echo=FALSE}
+plot(x=c(0,1,1.00001,2,2.0001,3), y=c(.5,0,.5,.5,0,.5), type="l", ylab="density", xlab="x", main="pdf of X")
+```
+
+Using just geometry answer a and b:
+
+a. What is $Pr[X < 1]$?
+```{r}
+1/2*0.5*1
+```
+> 0.25
+
+b. What is $Pr[1.5 < X < 2.5]$
+```{r}
+0.5*0.5 + 1/2*0.5*0.25
+```
+> 0.3125
+
